@@ -97,7 +97,7 @@ CLOUDINARY_API_SECRET=<optional>
 
 ```env
 # frontend/.env
-VITE_API_URL=http://localhost:5000/api
+VITE_API_URL=https://hackathon-taupe-mu-97.vercel.app/
 ```
 
 ### 2. Install Dependencies
