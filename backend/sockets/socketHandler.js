@@ -1,4 +1,5 @@
 import { Server } from 'socket.io'
+import { corsOptions } from '../config/corsOptions.js'
 import User from '../models/User.js'
 import Booking from '../models/Booking.js'
 import Provider from '../models/Provider.js'
@@ -8,10 +9,7 @@ let ioInstance = null
 
 export const initSocketIO = (httpServer) => {
   ioInstance = new Server(httpServer, {
-    cors: {
-      origin: process.env.CLIENT_URL || 'http://localhost:5173',
-      credentials: true,
-    },
+    cors: corsOptions,
   })
 
   // JWT-authenticated Socket.IO handshake

@@ -1,8 +1,19 @@
 import { io } from 'socket.io-client'
+import { API_BASE_URL, isLocalBrowser, isLocalHostUrl } from './api'
 
-const SOCKET_URL =
-  import.meta.env.VITE_SOCKET_URL ||
-  (import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '') : 'http://localhost:5000')
+const resolveSocketUrl = () => {
+  const envSocketUrl = import.meta.env.VITE_SOCKET_URL?.trim()
+  const derivedSocketUrl = API_BASE_URL.replace(/\/api\/?$/, '')
+
+  const selectedUrl =
+    envSocketUrl && (import.meta.env.DEV || isLocalBrowser() || !isLocalHostUrl(envSocketUrl))
+      ? envSocketUrl
+      : derivedSocketUrl
+
+  return selectedUrl.replace(/\/+$/, '')
+}
+
+const SOCKET_URL = resolveSocketUrl()
 
 let socket = null
 
