@@ -1,4 +1,5 @@
 import fs from 'fs'
+import os from 'os'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import multer from 'multer'
@@ -6,8 +7,15 @@ import multer from 'multer'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-export const DOCUMENTS_DIR = path.join(__dirname, '..', 'uploads', 'documents')
-fs.mkdirSync(DOCUMENTS_DIR, { recursive: true })
+export const DOCUMENTS_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'sahulat-uploads', 'documents')
+  : path.join(__dirname, '..', 'uploads', 'documents')
+
+const ensureDocumentsDir = () => {
+  if (!fs.existsSync(DOCUMENTS_DIR)) {
+    fs.mkdirSync(DOCUMENTS_DIR, { recursive: true })
+  }
+}
 
 const ALLOWED_MIME_TYPES = new Set([
   'image/jpeg',
@@ -20,7 +28,12 @@ const ALLOWED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.pdf'])
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, DOCUMENTS_DIR)
+    try {
+      ensureDocumentsDir()
+      cb(null, DOCUMENTS_DIR)
+    } catch (error) {
+      cb(error)
+    }
   },
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase()
