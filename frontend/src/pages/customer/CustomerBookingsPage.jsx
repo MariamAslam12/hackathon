@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Search, PlusCircle } from 'lucide-react'
 import api from '../../services/api'
-import { getSocket } from '../../services/socket'
 import { formatPkr } from '../../utils/constants'
 import { StatusBadge, VerifiedBadge } from '../../components/StatusBadge'
 
@@ -13,18 +12,6 @@ const CustomerBookingsPage = () => {
   const [statusFilter, setStatusFilter] = useState('All')
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
-
-  const reloadBookings = useCallback(async () => {
-    const params = new URLSearchParams()
-    if (statusFilter !== 'All') params.set('status', statusFilter)
-    if (search.trim()) params.set('search', search.trim())
-    try {
-      const { data } = await api.get(`/bookings?${params.toString()}`)
-      setBookings(data.bookings || [])
-    } catch {
-      // Ignore
-    }
-  }, [statusFilter, search])
 
   useEffect(() => {
     let active = true
@@ -45,24 +32,6 @@ const CustomerBookingsPage = () => {
       active = false
     }
   }, [statusFilter, search])
-
-  useEffect(() => {
-    const socket = getSocket()
-    if (!socket) return undefined
-    const onUpdated = (payload) => {
-      if (payload?.booking?._id) {
-        setBookings((prev) =>
-          prev.map((b) => (b._id === payload.booking._id ? payload.booking : b)),
-        )
-      }
-      reloadBookings()
-    }
-    socket.off('booking:updated', onUpdated)
-    socket.on('booking:updated', onUpdated)
-    return () => {
-      socket.off('booking:updated', onUpdated)
-    }
-  }, [reloadBookings])
 
   return (
     <div className="space-y-6">

@@ -1,7 +1,7 @@
 # Sahulat — Everyday Services, Made Easy
 
 **FemHack 2026 Full-Stack MERN Platform**  
-Sahulat is a responsive Pakistani super app for booking and managing everyday services across Karachi—covering Home Services (AC Repair, Electrician, Plumber, Deep Cleaning, Carpenter, Pest Control, Appliance Repair), Healthcare (GP Consultation, Lab Tests, Physiotherapy, Dental), Education (Home Math Tutor, Quran Tutor, Coding Classes), Beauty Services, and Bills & Top-ups—with PKR pricing, English/Urdu RTL switching, JWT + RBAC security, real-time Socket.IO updates, simulated Sahulat Wallet with idempotent payments, and Sahulat Helper AI.
+Sahulat is a responsive Pakistani super app for booking and managing everyday services across Karachi—covering Home Services (AC Repair, Electrician, Plumber, Deep Cleaning, Carpenter, Pest Control, Appliance Repair), Healthcare (GP Consultation, Lab Tests, Physiotherapy, Dental), Education (Home Math Tutor, Quran Tutor, Coding Classes), Beauty Services, and Bills & Top-ups—with PKR pricing, English/Urdu RTL switching, JWT + RBAC security, notifications, simulated Sahulat Wallet with idempotent payments, and Sahulat Helper AI.
 
 ---
 
@@ -12,13 +12,11 @@ flowchart LR
     subgraph Client["Frontend (React + Vite + Tailwind CSS)"]
         UI["Customer / Provider / Admin Portals\n(EN / UR RTL + Recharts + QR Receipts)"]
         AX["Axios HTTP Client (JWT Bearer)"]
-        SC["Socket.IO Client (JWT Handshake)"]
     end
 
     subgraph Server["Backend (Node.js + Express 5)"]
         API["REST API Routes\n(Auth, Services, Providers, Bookings,\nWallet, Payments, Admin, Assistant)"]
         MW["Security & RBAC Middleware\n(JWT Verify, Role Guard, Ownership Checks,\nMulter Validation, Error Handler)"]
-        SIO["Socket.IO Server\n(Authorized user & booking rooms)"]
         AI["Sahulat Helper Service\n(Gemini API + Policy FAQ Grounding)"]
     end
 
@@ -28,8 +26,6 @@ flowchart LR
     end
 
     UI --> AX --> MW --> API --> MDB
-    UI --> SC <--> SIO
-    API --> SIO
     API --> AI
     API --> PRIV
 ```
@@ -38,8 +34,8 @@ flowchart LR
 
 ## Tech Stack
 
-- **Frontend:** React 19, Vite, Tailwind CSS v4, React Router DOM, Axios, React Hook Form, Lucide React, Recharts, Socket.IO Client, `qrcode.react`, `react-hot-toast`
-- **Backend:** Node.js (ESM), Express 5, MongoDB with Mongoose 9, `jsonwebtoken`, `bcryptjs`, `express-validator`, Socket.IO, Multer, Cloudinary (when credentials are provided), `@google/genai`, `csv-parse`
+- **Frontend:** React 19, Vite, Tailwind CSS v4, React Router DOM, Axios, React Hook Form, Lucide React, Recharts, `qrcode.react`, `react-hot-toast`
+- **Backend:** Node.js (ESM), Express 5, MongoDB with Mongoose 9, `jsonwebtoken`, `bcryptjs`, `express-validator`, Multer, Cloudinary (when credentials are provided), `@google/genai`, `csv-parse`
 
 ---
 
@@ -54,8 +50,7 @@ Hackathon-name/
 │   ├── models/          # 13 Mongoose schemas (including immutable BookingHistory & atomic Counter)
 │   ├── routes/          # Express route definitions
 │   ├── seed/            # clean Sahulat Data Pack + seedData.js + verifyAcceptance.js
-│   ├── services/        # Notification emitter & private document storage service
-│   ├── sockets/         # JWT-authenticated Socket.IO room manager
+│   ├── services/        # Notification service & private document storage service
 │   ├── uploads/         # Private local document storage (never publicly mounted)
 │   ├── utils/           # JWT token helpers
 │   ├── .env.example
@@ -66,7 +61,7 @@ Hackathon-name/
 │   │   ├── context/     # AuthContext, LanguageContext (EN/UR RTL), NotificationContext
 │   │   ├── layouts/     # PublicLayout, DashboardLayout
 │   │   ├── pages/       # Public, Customer, Provider, Admin, and Shared pages
-│   │   ├── services/    # Axios client & Socket.IO client
+│   │   ├── services/    # Axios API client
 │   │   └── utils/       # Constants, PKR formatter, i18n dictionary
 │   └── package.json
 ├── .env.example

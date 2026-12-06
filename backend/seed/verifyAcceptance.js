@@ -2,14 +2,12 @@ import assert from 'assert'
 import dotenv from 'dotenv'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { io as ioClient } from 'socket.io-client'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 dotenv.config({ path: path.join(__dirname, '..', '.env') })
 
 const BASE = `http://127.0.0.1:${process.env.PORT || 5000}/api`
-const SOCKET_BASE = `http://127.0.0.1:${process.env.PORT || 5000}`
 
 const req = async (urlPath, { method = 'GET', token, body, headers = {} } = {}) => {
   const res = await fetch(`${BASE}${urlPath}`, {
@@ -128,20 +126,7 @@ const runTests = async () => {
   assert.strictEqual(approveRes.data.provider.verified, true)
   console.log('[PASS] 5. Provider doc upload, private doc 403 check, and Admin approval')
 
-  // 6. Connect Provider Socket.IO and verify real-time notification on new booking
-  const provSocket = ioClient(SOCKET_BASE, { auth: { token: provToken } })
-  await new Promise((resolve, reject) => {
-    provSocket.on('connect', resolve)
-    provSocket.on('connect_error', reject)
-    setTimeout(() => reject(new Error('Socket connect timeout')), 5000)
-  })
-
-  const notifPromise = new Promise((resolve, reject) => {
-    provSocket.once('notification:new', resolve)
-    setTimeout(() => reject(new Error('Did not receive real-time booking notification')), 5000)
-  })
-
-  // Customer creates booking
+  // 6. Customer creates booking and verify notification persisted via REST API
   const createBook = await req('/bookings', {
     method: 'POST',
     token: custToken,
@@ -160,10 +145,15 @@ const runTests = async () => {
   const bookingId = createBook.data.booking._id
   assert.match(createBook.data.booking.trackingNumber, /^SH-2026-\d{4}$/)
 
-  const receivedNotif = await notifPromise
-  assert.strictEqual(receivedNotif.type, 'booking_created')
-  provSocket.disconnect()
-  console.log(`[PASS] 6. Booking ${createBook.data.booking.trackingNumber} created + live Socket.IO notification delivered`)
+  const provNotifsCreated = await req('/notifications', { token: provToken })
+  assert.strictEqual(provNotifsCreated.status, 200)
+  assert(
+    provNotifsCreated.data.notifications.some(
+      (n) => n.type === 'booking_created' && n.trackingNumber === createBook.data.booking.trackingNumber,
+    ),
+    'Provider notification must be persisted on new booking',
+  )
+  console.log(`[PASS] 6. Booking ${createBook.data.booking.trackingNumber} created + notification persisted`)
 
   // 7. Provider accepts booking + verify immutable BookingHistory
   const acceptRes = await req(`/bookings/${bookingId}/status`, {

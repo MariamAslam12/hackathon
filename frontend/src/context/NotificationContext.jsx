@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import toast from 'react-hot-toast'
 import api from '../services/api'
-import { getSocket } from '../services/socket'
 import { useAuth } from '../hooks/useAuth'
 import { NotificationContext } from './contexts'
 
@@ -34,25 +32,6 @@ export const NotificationProvider = ({ children }) => {
       .catch(() => {})
     return () => {
       cancelled = true
-    }
-  }, [user, token])
-
-  useEffect(() => {
-    if (!user || !token) return undefined
-    const socket = getSocket()
-    if (!socket) return undefined
-
-    const onNewNotification = (notif) => {
-      setNotifications((prev) => [notif, ...prev])
-      setUnreadCount((prev) => prev + 1)
-      toast(notif.title ? `${notif.title}: ${notif.message}` : notif.message, {
-        icon: '🔔',
-      })
-    }
-
-    socket.on('notification:new', onNewNotification)
-    return () => {
-      socket.off('notification:new', onNewNotification)
     }
   }, [user, token])
 

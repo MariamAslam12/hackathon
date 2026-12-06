@@ -13,7 +13,6 @@ import {
   MapPin,
 } from 'lucide-react'
 import api from '../../services/api'
-import { getSocket } from '../../services/socket'
 import { formatPkr } from '../../utils/constants'
 import { StatusBadge } from '../../components/StatusBadge'
 import ProviderJobCard from '../../components/ProviderJobCard'
@@ -50,40 +49,6 @@ const ProviderDashboard = () => {
       })
     return () => {
       active = false
-    }
-  }, [fetchDashboardData])
-
-  useEffect(() => {
-    const socket = getSocket()
-    if (!socket) return undefined
-
-    const handleNewBooking = (newBooking) => {
-      if (newBooking && newBooking._id) {
-        setBookings((prev) => {
-          if (prev.some((b) => b._id === newBooking._id)) return prev
-          return [newBooking, ...prev]
-        })
-      }
-      fetchDashboardData().catch(() => {})
-    }
-
-    const handleBookingUpdated = (payload) => {
-      if (payload?.booking?._id) {
-        setBookings((prev) =>
-          prev.map((b) => (b._id === payload.booking._id ? payload.booking : b)),
-        )
-      }
-      fetchDashboardData().catch(() => {})
-    }
-
-    socket.off('booking:new', handleNewBooking)
-    socket.off('booking:updated', handleBookingUpdated)
-    socket.on('booking:new', handleNewBooking)
-    socket.on('booking:updated', handleBookingUpdated)
-
-    return () => {
-      socket.off('booking:new', handleNewBooking)
-      socket.off('booking:updated', handleBookingUpdated)
     }
   }, [fetchDashboardData])
 

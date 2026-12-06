@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import api from '../../services/api'
-import { getSocket } from '../../services/socket'
 import ProviderJobCard from '../../components/ProviderJobCard'
 
 const TABS = ['All', 'Requested', 'Accepted', 'On the way', 'In Progress', 'Completed', 'Cancelled']
@@ -32,22 +31,6 @@ const ProviderJobsPage = () => {
       })
     return () => {
       active = false
-    }
-  }, [loadJobs])
-
-  useEffect(() => {
-    const socket = getSocket()
-    if (!socket) return undefined
-
-    const refresh = () => loadJobs().catch(() => {})
-    socket.off('booking:new', refresh)
-    socket.off('booking:updated', refresh)
-    socket.on('booking:new', refresh)
-    socket.on('booking:updated', refresh)
-
-    return () => {
-      socket.off('booking:new', refresh)
-      socket.off('booking:updated', refresh)
     }
   }, [loadJobs])
 

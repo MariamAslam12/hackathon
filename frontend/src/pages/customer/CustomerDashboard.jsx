@@ -10,7 +10,6 @@ import {
   MapPin,
 } from 'lucide-react'
 import api from '../../services/api'
-import { getSocket } from '../../services/socket'
 import { useAuth } from '../../hooks/useAuth'
 import { useNotifications } from '../../hooks/useNotifications'
 import { formatPkr } from '../../utils/constants'
@@ -37,23 +36,6 @@ const CustomerDashboard = () => {
         setBookings(bookRes.data.bookings || [])
       })
       .catch(() => {})
-  }, [])
-
-  useEffect(() => {
-    const socket = getSocket()
-    if (!socket) return undefined
-    const onUpdated = (payload) => {
-      if (payload?.booking?._id) {
-        setBookings((prev) =>
-          prev.map((b) => (b._id === payload.booking._id ? payload.booking : b)),
-        )
-      }
-    }
-    socket.off('booking:updated', onUpdated)
-    socket.on('booking:updated', onUpdated)
-    return () => {
-      socket.off('booking:updated', onUpdated)
-    }
   }, [])
 
   const filteredServices = search.trim()

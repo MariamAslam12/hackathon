@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import api from '../services/api'
-import { connectSocket, disconnectSocket } from '../services/socket'
 import { AuthContext } from './contexts'
 
 export const AuthProvider = ({ children }) => {
@@ -24,13 +23,11 @@ export const AuthProvider = ({ children }) => {
       setUser(data.user)
       setProfile(data.profile)
       setWalletBalancePkr(data.walletBalancePkr ?? 0)
-      connectSocket(activeToken)
     } catch {
       localStorage.removeItem('sahulat_token')
       setToken(null)
       setUser(null)
       setProfile(null)
-      disconnectSocket()
     } finally {
       setLoading(false)
     }
@@ -48,7 +45,6 @@ export const AuthProvider = ({ children }) => {
         setUser(data.user)
         setProfile(data.profile)
         setWalletBalancePkr(data.walletBalancePkr ?? 0)
-        connectSocket(activeToken)
       })
       .catch(() => {
         if (cancelled) return
@@ -56,7 +52,6 @@ export const AuthProvider = ({ children }) => {
         setToken(null)
         setUser(null)
         setProfile(null)
-        disconnectSocket()
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -73,7 +68,6 @@ export const AuthProvider = ({ children }) => {
     setUser(data.user)
     setProfile(data.profile)
     setWalletBalancePkr(data.walletBalancePkr ?? 0)
-    connectSocket(data.token)
     return data
   }
 
@@ -108,7 +102,6 @@ export const AuthProvider = ({ children }) => {
     setUser(null)
     setProfile(null)
     setWalletBalancePkr(0)
-    disconnectSocket()
   }
 
   return (

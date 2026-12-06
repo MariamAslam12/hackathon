@@ -6,7 +6,7 @@ import Payment from '../models/Payment.js'
 import Wallet from '../models/Wallet.js'
 import WalletTransaction from '../models/WalletTransaction.js'
 import { getNextTransactionId } from '../models/Counter.js'
-import { createAndEmitNotification, emitBookingUpdate } from '../services/notificationService.js'
+import { createAndEmitNotification } from '../services/notificationService.js'
 
 const verifyBookingAccess = async (booking, user) => {
   if (user.role === 'admin') return true
@@ -184,9 +184,6 @@ export const payForBooking = async (req, res, next) => {
       .populate('provider', 'fullName verified user')
       .populate('customer', 'fullName area')
       .lean()
-
-    // Emit live update & notification
-    emitBookingUpdate({ booking: refreshedBooking })
 
     await createAndEmitNotification({
       recipientId: req.user._id,

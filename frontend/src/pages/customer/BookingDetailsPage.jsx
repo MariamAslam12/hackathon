@@ -12,7 +12,6 @@ import {
   XCircle,
 } from 'lucide-react'
 import api from '../../services/api'
-import { getSocket } from '../../services/socket'
 import { useAuth } from '../../hooks/useAuth'
 import {
   BOOKING_STATUS_ORDER,
@@ -71,25 +70,6 @@ const BookingDetailsPage = () => {
       active = false
     }
   }, [id])
-
-  // Real-time Socket.IO subscription for live tracking updates
-  useEffect(() => {
-    const socket = getSocket()
-    if (!socket || !id) return undefined
-
-    socket.emit('booking:subscribe', id)
-    const onUpdated = (payload) => {
-      if (payload.bookingId === id) {
-        fetchDetails()
-      }
-    }
-
-    socket.on('booking:updated', onUpdated)
-    return () => {
-      socket.emit('booking:unsubscribe', id)
-      socket.off('booking:updated', onUpdated)
-    }
-  }, [id, fetchDetails])
 
   const handlePay = async () => {
     setPaying(true)

@@ -7,8 +7,7 @@ import Payment from '../models/Payment.js'
 import Review from '../models/Review.js'
 import ProviderAvailability from '../models/ProviderAvailability.js'
 import { getNextTrackingNumber } from '../models/Counter.js'
-import { createAndEmitNotification, emitBookingUpdate } from '../services/notificationService.js'
-import { emitToUser } from '../sockets/socketHandler.js'
+import { createAndEmitNotification } from '../services/notificationService.js'
 
 const ALLOWED_TRANSITIONS = {
   Requested: {
@@ -190,7 +189,7 @@ export const createBooking = async (req, res, next) => {
 
     const safePopulated = sanitizeBookingProvider(populated)
 
-    // Notify provider in real-time and persist in MongoDB
+    // Notify provider in MongoDB
     if (provider.user) {
       await createAndEmitNotification({
         recipientId: provider.user,
@@ -201,7 +200,6 @@ export const createBooking = async (req, res, next) => {
         bookingId: booking._id,
         trackingNumber: booking.trackingNumber,
       })
-      emitToUser(provider.user, 'booking:new', safePopulated)
     }
 
     return res.status(201).json({
@@ -430,10 +428,7 @@ export const updateBookingStatus = async (req, res, next) => {
 
     const safeUpdated = sanitizeBookingProvider(booking.toObject())
 
-    // Emit live tracking update to customer, provider, and booking room
-    emitBookingUpdate({ booking: safeUpdated, historyEntry })
-
-    // Persist notifications in MongoDB and emit in real-time
+    // Persist notifications in MongoDB
     const customerRecipient = booking.customerUser || booking.customer?.user
     const providerRecipient = booking.providerUser || booking.provider?.user
 
