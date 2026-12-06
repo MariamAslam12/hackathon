@@ -1,121 +1,130 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { Toaster } from 'react-hot-toast'
+import { AuthProvider } from './context/AuthContext'
+import { LanguageProvider } from './context/LanguageContext'
+import { NotificationProvider } from './context/NotificationContext'
+import ProtectedRoute from './components/ProtectedRoute'
+
+import PublicLayout from './layouts/PublicLayout'
+import DashboardLayout from './layouts/DashboardLayout'
+
+// Public Pages
+import LandingPage from './pages/public/LandingPage'
+import ServicesPage from './pages/public/ServicesPage'
+import ServiceDetailsPage from './pages/public/ServiceDetailsPage'
+import TrackBookingPage from './pages/public/TrackBookingPage'
+import LoginPage from './pages/public/LoginPage'
+import RegisterCustomerPage from './pages/public/RegisterCustomerPage'
+import RegisterProviderPage from './pages/public/RegisterProviderPage'
+import RegisterAdminPage from './pages/public/RegisterAdminPage'
+
+// Customer Pages
+import CustomerDashboard from './pages/customer/CustomerDashboard'
+import BookServicePage from './pages/customer/BookServicePage'
+import CustomerBookingsPage from './pages/customer/CustomerBookingsPage'
+import BookingDetailsPage from './pages/customer/BookingDetailsPage'
+import WalletPage from './pages/customer/WalletPage'
+import ReceiptPage from './pages/customer/ReceiptPage'
+
+// Provider Pages
+import ProviderDashboard from './pages/provider/ProviderDashboard'
+import ProviderJobsPage from './pages/provider/ProviderJobsPage'
+import ProviderDocumentsPage from './pages/provider/ProviderDocumentsPage'
+import ProviderAvailabilityPage from './pages/provider/ProviderAvailabilityPage'
+import ProviderEarningsPage from './pages/provider/ProviderEarningsPage'
+
+// Admin Pages
+import AdminDashboard from './pages/admin/AdminDashboard'
+import AdminProvidersPage from './pages/admin/AdminProvidersPage'
+import AdminCustomersPage from './pages/admin/AdminCustomersPage'
+import AdminBookingsPage from './pages/admin/AdminBookingsPage'
+import AdminPaymentsPage from './pages/admin/AdminPaymentsPage'
+
+// Shared Pages
+import NotificationsPage from './pages/shared/NotificationsPage'
+import ProfilePage from './pages/shared/ProfilePage'
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <LanguageProvider>
+      <AuthProvider>
+        <NotificationProvider>
+          <BrowserRouter>
+            <Toaster position="top-right" />
+            <Routes>
+              {/* Public Routes */}
+              <Route element={<PublicLayout />}>
+                <Route path="/" element={<LandingPage />} />
+                <Route path="/services" element={<ServicesPage />} />
+                <Route path="/services/:id" element={<ServiceDetailsPage />} />
+                <Route path="/track" element={<TrackBookingPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterCustomerPage />} />
+                <Route path="/register-provider" element={<RegisterProviderPage />} />
+                <Route path="/register-admin" element={<RegisterAdminPage />} />
+              </Route>
 
-      <div className="ticks"></div>
+              {/* Customer Protected Routes */}
+              <Route
+                path="/customer"
+                element={
+                  <ProtectedRoute allowedRoles={['customer']}>
+                    <DashboardLayout />
+                  </ProtectedRoute>
+                }
+              >
+                <Route index element={<CustomerDashboard />} />
+                <Route path="book" element={<BookServicePage />} />
+                <Route path="bookings" element={<CustomerBookingsPage />} />
+                <Route path="bookings/:id" element={<BookingDetailsPage />} />
+                <Route path="wallet" element={<WalletPage />} />
+                <Route path="receipt/:bookingId" element={<ReceiptPage />} />
+                <Route path="notifications" element={<NotificationsPage />} />
+                <Route path="profile" element={<ProfilePage />} />
+              </Route>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+              {/* Provider Protected Routes */}
+              <Route
+                path="/provider"
+                element={
+                  <ProtectedRoute allowedRoles={['provider']}>
+                    <DashboardLayout />
+                  </ProtectedRoute>
+                }
+              >
+                <Route index element={<ProviderDashboard />} />
+                <Route path="jobs" element={<ProviderJobsPage />} />
+                <Route path="documents" element={<ProviderDocumentsPage />} />
+                <Route path="availability" element={<ProviderAvailabilityPage />} />
+                <Route path="earnings" element={<ProviderEarningsPage />} />
+                <Route path="notifications" element={<NotificationsPage />} />
+                <Route path="profile" element={<ProfilePage />} />
+              </Route>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+              {/* Admin Protected Routes */}
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute allowedRoles={['admin']}>
+                    <DashboardLayout />
+                  </ProtectedRoute>
+                }
+              >
+                <Route index element={<AdminDashboard />} />
+                <Route path="providers" element={<AdminProvidersPage />} />
+                <Route path="customers" element={<AdminCustomersPage />} />
+                <Route path="bookings" element={<AdminBookingsPage />} />
+                <Route path="payments" element={<AdminPaymentsPage />} />
+                <Route path="notifications" element={<NotificationsPage />} />
+                <Route path="profile" element={<ProfilePage />} />
+              </Route>
+
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </NotificationProvider>
+      </AuthProvider>
+    </LanguageProvider>
   )
 }
 
